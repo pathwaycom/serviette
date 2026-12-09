@@ -29,7 +29,7 @@ Try it in four commands:
 ```bash
 pip install serviette
 export PATHWAY_LICENSE_KEY=...        # free: https://pathway.com/framework/get-license
-export OPENAI_API_KEY=sk-...
+export OPENAI_API_KEY=sk-...        # optional; omit for keyless answers that quote retrieved snippets
 serviette demo --embedder openai      # → chat at http://localhost:8989
 ```
 
@@ -439,9 +439,31 @@ Caddy example lives in [docs](https://github.com/pathwaycom/serviette/blob/main/
 
 ## Requirements
 
-- Python ≥ 3.10 (the minimum supported by Pathway).
-- A free Pathway license key in `PATHWAY_LICENSE_KEY` —
-  <https://pathway.com/framework/get-license>.
+A short checklist before your first run:
+
+- **Python ≥ 3.10** — the minimum supported by Pathway (3.12 recommended).
+- **pip 23.1+** — run `python -m pip install -U pip` first; older resolvers can
+  take hours on this dependency tree.
+- **A free Pathway license key** in `PATHWAY_LICENSE_KEY` —
+  <https://pathway.com/framework/get-license> (one click, GitHub or LinkedIn
+  sign-in; no credit card).
+- **An `OPENAI_API_KEY` — optional.** The four-command demo above uses the
+  `openai` embedder and LLM, so it needs one. For a completely free, keyless
+  first run, install `serviette[local]` and pick the local embedder in the
+  wizard (`serviette wizard`); answers then quote the retrieved snippets
+  instead of being written by a model. See
+  [Multimodality](#multimodality) and [docs](docs/README.md#1-installation)
+  for the extra per-format keys (OCR, audio/video).
+- **Docker — not required** to run serviette. It is only used by the optional
+  integration tests that spin up real vector databases
+  ([Integration tests](#integration-tests-real-databases)).
+
+Pick a starting point: for a first local run use `serviette demo` (bundled
+corpus, no configuration); for your own documents run `serviette wizard` to
+generate a config (the local embedder it selects by default needs no API key).
+The `llm-app` templates mentioned at the top of this README are only needed
+when you want a full application example — they live in the
+[Pathway repository](https://github.com/pathwaycom/pathway/tree/main/examples/llm-app).
 
 ## Documentation
 
