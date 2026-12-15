@@ -12,6 +12,7 @@ service — left as a TODO and intentionally out of this decoupled server.
 
 from __future__ import annotations
 
+import os
 from typing import Protocol, runtime_checkable
 
 DEFAULT_SYSTEM_PROMPT = (
@@ -114,7 +115,6 @@ class OpenAIChat:
     })
 
     def __init__(self, config) -> None:
-        self._model = config.model or "gpt-4o-mini"
         self._api_key = config.api_key
         # ``temperature`` is a per-request sampling knob, not a client kwarg.
         self._temperature = getattr(config, "temperature", None)
@@ -132,6 +132,19 @@ class OpenAIChat:
         extra = {k: v for k, v in extra.items() if v is not None}
         self._client_kwargs = {k: v for k, v in extra.items() if k in self._CLIENT_KEYS}
         self._call_kwargs = {k: v for k, v in extra.items() if k not in self._CLIENT_KEYS}
+        # Mirror the SDK's explicit base URL > environment > OpenAI order.
+        base_url = self._client_kwargs.get("base_url", os.getenv("OPENAI_BASE_URL"))
+        native_default = not config.model and (
+            base_url is None or str(base_url).rstrip("/") == "https://api.openai.com/v1"
+        )
+        self._model = config.model or ("gpt-6-luna" if native_default else "gpt-4o-mini")
+        if native_default:
+            # Keep sampling compatible with the previous non-reasoning default.
+            if self._reasoning_effort is None:
+                self._reasoning_effort = "none"
+            if "max_tokens" in self._call_kwargs:
+                max_tokens = self._call_kwargs.pop("max_tokens")
+                self._call_kwargs.setdefault("max_completion_tokens", max_tokens)
         self._client = None
 
     def _request_kwargs(self) -> dict:
