@@ -764,7 +764,10 @@ class Wizard:
             )
             answers["llm_type"] = llm_types[llm_idx]
             if answers["llm_type"] != "mock":
-                answers["llm_model"] = self.p.text("LLM model", default="gpt-4o-mini")
+                if answers["llm_type"] == "openai":
+                    answers["llm_model"] = self.p.text("LLM model (blank for provider default)", default="")
+                else:
+                    answers["llm_model"] = self.p.text("LLM model", default="gpt-4o-mini")
                 answers["llm_api_key"] = self.p.text(
                     "LLM API key", default=_ENV_REF.get(answers["llm_type"], "${OPENAI_API_KEY}")
                 )
